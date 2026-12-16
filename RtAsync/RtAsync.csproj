@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Dotnet11Bench</RootNamespace>
+    <!-- Group C: same source as Bench/Shared/AsyncChain.cs, compiled with runtime async. -->
+    <Features>$(Features);runtime-async=on</Features>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Bench\Shared\AsyncChain.cs" Link="AsyncChain.cs" />
+  </ItemGroup>
+</Project>
