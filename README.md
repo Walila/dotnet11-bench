@@ -34,6 +34,15 @@ bash dotnet-install.sh --install-dir ./.dotnet --runtime dotnet --channel 10.0  
 python3 scripts/make_tables.py results/main/results   # 把 JSON 結果轉成本文的表格
 ```
 
+### 從 IDE（Rider／Visual Studio）直接執行
+
+開 `dotnet11-bench.slnx`，直接 Run `Bench` 或 `RtAsync` 就可以：
+
+- 不帶參數時，BenchmarkDotNet 會在執行視窗列出所有 benchmark 類別，輸入編號（或 `*` 全跑）後開始；跑完在同一個視窗印出結果表。要固定只跑某一個，在 Run configuration 的 Program arguments 填 `--filter '*JsonBench*'`；`Bench` 要看行為對照就填 `--verify`。
+- 每個 job 一律用專案內的 `.dotnet/`（`Bench/Shared/RepoToolchain.cs`）建置與執行，所以 IDE 用哪一個 SDK 啟動都沒關係，net10 與 net11 兩個 runtime 都量得到；前提是 `.dotnet/` 已照上面的步驟裝好（沒裝時退回 PATH 上的 `dotnet`，那台機器要自己有 SDK 11.0.101 與 .NET 10 runtime）。
+- 結果一律寫到 repo 根目錄的 `results/main`（`Bench`）與 `results/rtasync`（`RtAsync`），不會散在 `bin/` 底下。
+- `Bench` 的第一個目標框架是 `net11.0`，IDE 預設就用它啟動；Debug 組態也可以跑（專案已開最佳化），但不要用「Debug（附加偵錯器）」模式跑，數字會失真。
+
 專案結構：
 
 | 路徑 | 內容 |

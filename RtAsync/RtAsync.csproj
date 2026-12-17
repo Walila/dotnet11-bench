@@ -8,5 +8,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Bench\Shared\AsyncChain.cs" Link="AsyncChain.cs" />
+    <Compile Include="..\Bench\Shared\RepoToolchain.cs" Link="RepoToolchain.cs" />
   </ItemGroup>
 </Project>
