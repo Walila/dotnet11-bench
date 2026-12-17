@@ -35,6 +35,8 @@ public static class Verify
         Try("TimeOnly.Parse(\"24:00\")", () => TimeOnly.Parse("24:00", ci).ToString("O", ci));
         Try("TimeOnly.Parse(\"23:59\")", () => TimeOnly.Parse("23:59", ci).ToString("O", ci));
         Try("DateTime.ParseExact(\"2026-09-11 24:00\",\"yyyy-MM-dd HH:mm\")", () => DateTime.ParseExact("2026-09-11 24:00", "yyyy-MM-dd HH:mm", ci).ToString("O", ci));
+
+        Compat.Net10CompatCheck.Run();
     }
 
     private static void Try(string label, Func<string> f)

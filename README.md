@@ -459,6 +459,26 @@ DateTime.ParseExact("2026-09-11 24:00","yyyy-MM-dd HH:mm")   = 2026-09-12T00:00:
 - `"24:00"` 現在可被 `DateTime.Parse`、`DateTimeOffset.Parse`、`TimeOnly.Parse`、`ParseExact("HH:mm")` 接受並視為隔天 00:00；`24:00:01` 仍然失敗。
 - 與 `~/doc/dotnet11-research/07-probe-results.md` 的手動探測一致，唯一差異是 `(decimal)0.1`（常數）：該探測在 net10 SDK 下編譯，編譯器把常數折成 `0.1`；本專案用 SDK 11 編譯，兩個 runtime 都得到 `0.1000000000000000055511151231`。也就是說這一格的差異來自「編譯器版本」，不是 runtime。
 
+## 保留 .NET 10 的數字結果：`Net10Compat`（`Bench/Compat/`）
+
+.NET 11 把 `(decimal)double`、`(decimal)float`、`(double)decimal`、`Math.Round(double, digits[, mode])` 改成正確捨入，結果跟 .NET 10 不同（例：`(decimal)1.23d` 從 `1.23` 變成 `1.2299999999999999822364316060`，`Math.Round(655.925, 2, AwayFromZero)` 從 655.93 變成 655.92）。`Bench/Compat/Net10Compat.cs` 逐行移植 dotnet/runtime `release/10.0` 的 `VarDecFromR8`、`VarDecFromR4`、`VarR8FromDec` 與 `Math.Round(double, int, MidpointRounding)`，在任何 runtime 上都產生 .NET 10 的結果（decimal 連 scale 都相同）。
+
+- 等價檢查：`./bench.sh --verify` 最後一段（`Net10CompatCheck`）。在 net10.0 上「內建≠helper」必須是 0；net11.0 上 helper 的 digest 必須等於 net10.0 上內建的 digest。本機實跑：六組（共 1,900 萬筆）全部符合。
+- 編譯期常數例外：`const decimal x = (decimal)0.1;` 由編譯器在 build 時計算，用 SDK 11 編譯就會變，即使 TargetFramework 是 net10.0。helper 管不到，請寫 `0.1m`。
+- 成本（`./bench.sh --filter '*LegacyNumeric*'`，每次 5,000 筆）：
+
+| benchmark | net10 | net11 |
+|---|---|---|
+| `(decimal)d` | 50.47 µs | 170.74 µs |
+| `Net10Compat.ToDecimal(d)` | 53.87 µs | 53.53 µs |
+| G15 format＋parse | 501.53 µs | 484.48 µs |
+| `(double)m` | 4.66 µs | 11.84 µs |
+| `Net10Compat.ToDouble(m)` | 13.27 µs | 16.20 µs |
+| `Math.Round(d, 2, AwayFromZero)` | 4.95 µs | 29.44 µs |
+| `Net10Compat.Round(d, 2, AwayFromZero)` | 5.11 µs | 4.74 µs |
+
+G15 format＋parse（常見的「舊結果」寫法）不只慢，對超過 15 位有效數字的值也不一定等於 .NET 10。
+
 ## 解讀
 
 以下是對單次 WSL2 執行的判斷，不是結論。
