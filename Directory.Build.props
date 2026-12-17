@@ -7,6 +7,9 @@
     <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <NoWarn>$(NoWarn);CS1591;CA1822;SYSLIB1045</NoWarn>
+    <!-- NU1900 only means the vulnerability feed could not be reached (offline or proxy).
+         Real findings (NU1901-NU1904) still show when the feed is reachable. -->
+    <NoWarn>$(NoWarn);NU1900</NoWarn>
     <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>

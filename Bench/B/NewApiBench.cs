@@ -35,8 +35,10 @@ public class NewApiBench
         return (int)ms.Length;
     }
 
+#if NET11_0_OR_GREATER
     private Utf8JsonWriter? _reused;
     private readonly MemoryStream _ms = new(512);
+#endif
 
     [Benchmark, Net11Only] public int Utf8JsonWriter_Reset_Reused()
     {
